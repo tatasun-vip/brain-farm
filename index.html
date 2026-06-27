@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>脑力农场 - 阿尔兹海默症训练</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- Header -->
+<header>
+  <div class="header-left">
+    <span class="logo"><span style="font-size:0.85rem">🧠</span> <span class="text-serif" style="font-weight:700;letter-spacing:0.5px">脑力农场</span></span>
+  </div>
+  <div class="header-right">
+    <span class="stat-item" id="points-display">⭐ 0</span>
+    <span class="stat-item" id="level-display">🏆 Lv.1</span>
+    <span class="stat-item" id="xp-display">📈 0/100</span>
+    <span class="stat-item" id="sundrops-display">💧 0</span>
+    <span class="stat-item" id="healthgold-display">🏅 0</span>
+    <span class="stat-item" id="ad-status" style="font-size:0.6rem;display:none;background:rgba(255,200,0,0.3)"></span>
+  </div>
+</header>
+
+<!-- Main Content -->
+<main>
+
+  <!-- ======== FARM VIEW ======== -->
+  <section id="farm-view" class="view active">
+    <div class="view-header">
+      <h2 class="text-serif" style="font-size:1.05rem">🏡 我的农场</h2>
+
+      <span id="farm-clock" class="farm-clock">⏱ 00:00</span>
+    </div>
+
+    <div class="daily-missions" id="daily-missions">
+      <div class="missions-header">
+        <span>📋 今日任务</span>
+        <span id="missions-progress-text">0/9</span>
+      </div>
+      <div class="missions-progress"><div class="missions-progress-bar" id="missions-progress-bar" style="width:0%"></div></div>
+      <div id="missions-list"></div>
+    </div>
+
+    <div class="farm-grid" id="farm-grid"></div>
+
+    <div class="toolbar">
+      <button class="tool-btn active" data-tool="plant">🌱 种植</button>
+      <button class="tool-btn" data-tool="water">💧 浇水</button>
+      <button class="tool-btn" data-tool="harvest">🧺 收获</button>
+      <button class="tool-btn" id="visit-neighbor">👥 偷菜</button>
+    </div>
+
+    <div class="seed-panel" id="seed-panel">
+      <div class="seed-grid" id="seed-grid"></div>
+      <p class="seed-hint">点击田块种植选中的作物</p>
+    </div>
+
+    <div class="ad-banner" id="ad-banner">
+      <span>📺 观看广告得双倍积分</span>
+      <button class="ad-btn" id="watch-ad-btn">观看 ▶</button>
+    </div>
+  </section>
+
+  <!-- ======== MEMORY GAME VIEW ======== -->
+  <section id="memory-view" class="view">
+    <div class="view-header">
+      <h2 class="text-serif" style="font-size:1.05rem">🧠 记忆训练</h2>
+      <span class="badge badge-primary">🏆 <span id="memory-score">0</span></span>
+    </div>
+    <div class="game-controls">
+      <span class="badge badge-primary">配对 <span id="memory-matches">0</span>/8</span>
+      <span class="badge badge-primary">步数 <span id="memory-moves">0</span></span>
+      <span class="badge badge-primary">⏱ <span id="memory-time">00</span></span>
+      <button class="btn btn-primary" id="memory-start" style="margin-left:auto">开始游戏</button>
+    </div>
+    <p class="text-body text-center" style="margin-bottom:14px">翻开卡片找到配对的蔬菜，锻炼记忆力</p>
+    <div class="card-grid" id="card-grid"></div>
+  </section>
+
+  <!-- ======== ATTENTION GAME VIEW ======== -->
+  <section id="attention-view" class="view">
+    <div class="view-header">
+      <h2 class="text-serif" style="font-size:1.05rem">👀 专注训练</h2>
+      <span class="badge badge-primary">🏆 <span id="attention-score">0</span></span>
+    </div>
+    <div class="game-controls">
+      <span class="badge badge-primary">击中 <span id="attention-hits">0</span></span>
+      <span class="badge badge-primary">错过 <span id="attention-miss">0</span></span>
+      <span class="badge badge-primary">等级 <span id="attention-level">1</span></span>
+      <button class="btn btn-primary" id="attention-start" style="margin-left:auto">开始训练</button>
+    </div>
+    <div class="flex gap-2" style="margin-bottom:14px;overflow-x:auto">
+      <button class="pill pill-active" data-game="attention">👀 专注</button>
+      <button class="pill" data-game="nback">🧩 N-Back</button>
+      <button class="pill" data-game="schulte">🔍 观察力</button>
+    </div>
+    <p class="text-body text-center" style="margin-bottom:14px">点击出现的蔬菜，锻炼反应速度和专注力</p>
+    <div class="attention-area" id="attention-area">
+      <div class="attention-placeholder">点击"开始训练"</div>
+    </div>
+  </section>
+
+    <!-- N-BACK GAME PANEL -->
+    <div class="card" id="nback-panel" style="display:none">
+      <div class="nback-area">
+        <div class="game-controls">
+          <span class="badge badge-primary">🏆 <span id="nback-score">0</span></span>
+          <span class="badge badge-primary">轮次 <span id="nback-round">0/10</span></span>
+          <span class="badge badge-primary"><span id="nback-level">N=1</span></span>
+          <button class="btn btn-primary" id="nback-start" style="margin-left:auto">开始训练</button>
+        </div>
+        <p class="game-desc">记住依次出现的种子，判断是否跟上一步相同。锻炼工作记忆！</p>
+        <div class="nback-seed-display nback-display-default" id="nback-display">🧠</div>
+        <div class="flex gap-4 justify-center" style="margin:14px 0">
+          <button class="nback-btn" id="nback-match" style="width:56px;height:56px;border-radius:50%;border:none;background:var(--success);color:#fff;font-size:1.3rem;cursor:pointer">✅</button>
+          <button class="nback-btn" id="nback-nomatch" style="width:56px;height:56px;border-radius:50%;border:none;background:var(--error);color:#fff;font-size:1.3rem;cursor:pointer">❌</button>
+        </div>
+        <div class="nback-feedback text-center text-h3" id="nback-feedback" style="padding:10px 16px;border-radius:10px;min-height:40px;display:flex;align-items:center;justify-content:center"></div>
+      </div>
+    </div>
+
+    <!-- SCHULTE GAME PANEL -->
+    <div class="card" id="schulte-panel" style="display:none">
+      <div class="game-controls">
+        <span class="badge badge-primary">🏆 <span id="schulte-score">0</span></span>
+        <span class="badge badge-primary">找到 <span id="schulte-found">0/15</span></span>
+        <span class="badge badge-primary"><span id="schulte-timer">⏱ 30s</span></span>
+        <span id="schulte-target" class="badge badge-secondary">🔍 找害虫</span>
+        <button class="btn btn-primary" id="schulte-start">开始训练</button>
+      </div>
+      <p class="text-body text-center" style="margin-bottom:14px">在农田中快速找出害虫，锻炼注意力和反应速度</p>
+      <div id="schulte-grid"></div>
+      <div class="schulte-feedback" id="schulte-feedback"></div>
+    </div>
+
+  <!-- ======== SHOP VIEW ======== -->
+  <section id="shop-view" class="view">
+    <div class="view-header">
+      <h2 class="text-serif" style="font-size:1.05rem">🛒 积分商城</h2>
+      <span class="game-score">余额: <span id="shop-points">0</span> ⭐</span>
+    </div>
+    <div id="reward-intro">
+      <p class="text-body">用训练赚取积分兑换实物奖励，坚持训练改善记忆力。</p>
+    </div>
+    <div class="shop-grid" id="shop-grid"></div>
+  </section>
+
+  <!-- ======== ACHIEVEMENTS VIEW ======== -->
+    <section id="achievements-view" class="view">
+    <!-- 🏆 顶部荣誉展示区 -->
+    <div class="ach-hero">
+      <div class="ach-hero-content">
+        <div class="ach-avatar"><svg viewBox="0 0 64 64" width="48" height="48"><circle cx="32" cy="32" r="28" fill="none" stroke="#5C3A00" stroke-width="2"/><circle cx="32" cy="32" r="14" fill="none" stroke="#5C3A00" stroke-width="1.5"/><circle cx="32" cy="32" r="4" fill="#8B6914"/></svg>/div>
+        <div class="ach-title-text" id="ach-title-text">初级农夫</div>
+        <div class="ach-stats-row">
+          <div class="ach-stat-item">
+            <span class="ach-stat-num" id="ach-count">0/14</span>
+            <span class="ach-stat-desc">成就解锁</span>
+          </div>
+          <div class="ach-stat-item">
+            <span class="ach-stat-num" id="total-points">0</span>
+            <span class="ach-stat-desc">总积分</span>
+          </div>
+          <div class="ach-stat-item">
+            <span class="ach-stat-num" id="stat-streak">0天</span>
+            <span class="ach-stat-desc">连续打卡</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 🧠 脑力评分卡 -->
+    <div class="ach-score-row">
+      <div class="ach-score-box">
+        <div class="ach-score-big" id="brain-score">0</div>
+        <div class="ach-score-lbl">脑力评分</div>
+      </div>
+      <div class="ach-score-box">
+        <div class="ach-score-big" id="ach-trainings">0</div>
+        <div class="ach-score-lbl">总训练</div>
+      </div>
+      <div class="ach-score-box">
+        <div class="ach-score-big" id="brain-level" style="font-size:0.85rem">🌱</div>
+        <div class="ach-score-lbl">评级</div>
+      </div>
+    </div>
+
+    <!-- 📜 分类标签 -->
+    <div class="ach-categories" id="ach-categories">
+      <button class="ach-cat-btn active" data-cat="all">全部</button>
+      <button class="ach-cat-btn" data-cat="cognitive">脑力</button>
+      <button class="ach-cat-btn" data-cat="farm">农场</button>
+      <button class="ach-cat-btn" data-cat="social">社交</button>
+      <button class="ach-cat-btn" data-cat="commercial">商业</button>
+    </div>
+
+    <!-- 成就网格 -->
+    <div class="badge-grid" id="badge-grid"></div>
+
+    <!-- 🎁 底部固定操作栏 -->
+    <div class="ach-bottom-bar" id="ach-bottom-bar" style="display:none">
+      <button class="ach-share-btn" id="ach-share-btn">分享成就</button>
+      <button class="ach-claim-all-btn" id="ach-claim-all-btn">一键领取</button>
+    </div>
+  </section>
+
+</main>
+
+<!-- Bottom Navigation -->
+<nav class="bottom-nav" id="bottom-nav">
+  <button class="nav-btn active" data-view="farm-view"><span class="nav-icon">🏡</span><span class="nav-label">农场</span></button>
+  <button class="nav-btn" data-view="memory-view"><span class="nav-icon">🧠</span><span class="nav-label">记忆</span></button>
+  <button class="nav-btn" data-view="attention-view"><span class="nav-icon">👀</span><span class="nav-label">训练</span></button>
+  <button class="nav-btn" data-view="shop-view"><span class="nav-icon">🛒</span><span class="nav-label">商店</span></button>
+  <button class="nav-btn" data-view="achievements-view"><span class="nav-icon">📊</span><span class="nav-label">成就</span></button>
+</nav>
+
+<!-- ======== MODALS ======== -->
+
+<!-- Neighbor Modal -->
+<div class="modal-overlay" id="neighbor-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="neighbor-title">👥 邻居的农场</h3>
+      <button class="modal-close" id="neighbor-close">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="neighbor-list" id="neighbor-list"></div>
+      <div class="neighbor-farm" id="neighbor-farm" style="display:none">
+        <div class="neighbor-info">
+          <span id="neighbor-name"></span>
+          <span id="neighbor-cooldown" class="cooldown"></span>
+          <button class="btn btn-ghost btn-sm" id="neighbor-back">← 返回</button>
+        </div>
+        <div class="farm-grid small" id="neighbor-grid"></div>
+        <p class="steal-hint" id="steal-hint">点击成熟的作物偷取！</p>
+        <div class="steal-result" id="steal-result"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Ad Modal -->
+<div class="modal-overlay" id="ad-modal">
+  <div class="modal small">
+    <div class="modal-header">
+      <h3>📺 观看广告</h3>
+      <button class="modal-close" id="ad-close">&times;</button>
+    </div>
+    <div class="modal-body ad-content">
+      <div class="ad-simulator" id="ad-simulator">
+        <div class="ad-progress">
+          <div class="ad-progress-bar" id="ad-progress-bar"></div>
+        </div>
+        <div class="ad-message" id="ad-message">广告加载中...</div>
+        <div class="ad-reward-name" id="ad-reward-name">🎁 每日福利 (+8⭐)</div>
+      <div class="ad-countdown" id="ad-countdown">5</div>
+      </div>
+      <button class="btn btn-primary" id="ad-claim-btn" style="display:none">领取奖励</button>
+    </div>
+  </div>
+</div>
+
+<!-- Reward Claim Modal -->
+<div class="modal-overlay" id="reward-modal">
+  <div class="modal small">
+    <div class="modal-header">
+      <h3>🎉 兑换奖励</h3>
+      <button class="modal-close" id="reward-close">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div id="reward-detail"></div>
+      <button class="btn btn-primary" id="reward-claim-btn" style="width:100%">确认兑换</button>
+      <p class="reward-note" id="reward-note"></p>
+    </div>
+  </div>
+</div>
+
+<script src="js/app.js"></script>
+</body>
+</html>
